@@ -12,7 +12,7 @@ const contactSchema = z.object({
 // Herkese açık iletişim formu. Mesajı veritabanına kaydeder (saklama süresi: bkz. KVKK metni)
 // ve işletme sahibine kısa bir WhatsApp bildirimi gönderir (mesaj içeriği/kişisel veri taşımaz).
 export const submitContactMessage = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => contactSchema.parse(data))
+  .validator((data: unknown) => contactSchema.parse(data))
   .handler(async ({ data }) => {
     if (data.website) {
       // Honeypot dolu: bot. Botu bilgilendirmemek için başarılıymış gibi dön.
