@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 // Public: fetch busy slots for a barber+date via service-role helper.
 // Only exposes {start_time, end_time}, no PII.
 export const getBusySlots = createServerFn({ method: "GET" })
-  .inputValidator((data: unknown) =>
+  .validator((data: unknown) =>
     z.object({
       barberId: z.string().uuid(),
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -23,7 +23,7 @@ export const getBusySlots = createServerFn({ method: "GET" })
 // Used when the customer selects "no preference" so the UI can grey out
 // a slot only when every active barber is booked at that time.
 export const getBusySlotsForDate = createServerFn({ method: "GET" })
-  .inputValidator((data: unknown) =>
+  .validator((data: unknown) =>
     z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(data),
   )
   .handler(async ({ data }) => {
@@ -57,7 +57,7 @@ const bookingSchema = z.object({
 
 // Public booking endpoint. Recalculates price/duration server-side from the DB.
 export const createBooking = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => bookingSchema.parse(data))
+  .validator((data: unknown) => bookingSchema.parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -216,7 +216,7 @@ export const createBooking = createServerFn({ method: "POST" })
 // Admin-only: change appointment status and notify shop owner via WhatsApp.
 export const updateAppointmentStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
+  .validator((data: unknown) =>
     z.object({
       id: z.string().uuid(),
       status: z.enum(["pending", "approved", "completed", "cancelled", "no_show"]),
@@ -301,7 +301,7 @@ export const checkIsAdmin = createServerFn({ method: "GET" })
 // No auth required — safe because qr_code is an unguessable UUID and this
 // only ever returns exactly the one matching row, never a list.
 export const findAppointmentByCode = createServerFn({ method: "GET" })
-  .inputValidator((data: unknown) =>
+  .validator((data: unknown) =>
     z.object({ code: z.string().trim().min(4).max(100) }).parse(data),
   )
   .handler(async ({ data }) => {
@@ -323,7 +323,7 @@ export const findAppointmentByCode = createServerFn({ method: "GET" })
 // Public: cancel the single appointment matching this code. No auth required
 // for the same reason as above — possession of the code is the credential.
 export const cancelAppointmentByCode = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) =>
+  .validator((data: unknown) =>
     z.object({ code: z.string().trim().min(4).max(100) }).parse(data),
   )
   .handler(async ({ data }) => {
