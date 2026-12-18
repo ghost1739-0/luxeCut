@@ -12,10 +12,10 @@ GRANT SELECT, DELETE ON public.contact_messages TO authenticated;
 -- Anon hiçbir şey yapamaz: mesajlar sadece sunucu fonksiyonu (service_role) ile eklenir.
 DROP POLICY IF EXISTS "contact_admin_read" ON public.contact_messages;
 CREATE POLICY "contact_admin_read" ON public.contact_messages
-  FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
+  FOR SELECT TO authenticated USING (private.has_role(auth.uid(), 'admin'::public.app_role));
 DROP POLICY IF EXISTS "contact_admin_delete" ON public.contact_messages;
 CREATE POLICY "contact_admin_delete" ON public.contact_messages
-  FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
+  FOR DELETE TO authenticated USING (private.has_role(auth.uid(), 'admin'::public.app_role));
 
 -- 2) Hız sınırı kayıtları. Anahtar (IP veya telefon) SHA-256 ile özetlenerek saklanır,
 --    düz değer tutulmaz. Kayıtlar saklama işi tarafından kısa sürede silinir.
