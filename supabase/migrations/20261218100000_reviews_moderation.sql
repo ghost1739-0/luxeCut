@@ -15,4 +15,4 @@ CREATE POLICY "rev_insert_anon" ON public.reviews
 DROP POLICY IF EXISTS "rev_insert_auth" ON public.reviews;
 CREATE POLICY "rev_insert_auth" ON public.reviews
   FOR INSERT TO authenticated
-  WITH CHECK (is_approved = false OR public.has_role(auth.uid(), 'admin'));
+  WITH CHECK (is_approved = false OR private.has_role(auth.uid(), 'admin'::public.app_role));
