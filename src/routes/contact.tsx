@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MapEmbed } from "@/components/legal/MapEmbed";
+import { submitContactMessage } from "@/lib/contact.functions";
+import { LEGAL } from "@/lib/legal-config";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -25,6 +27,7 @@ const schema = z.object({
   name: z.string().trim().min(2, "En az 2 karakter").max(100),
   email: z.string().trim().email("Geçersiz e-posta").max(255),
   message: z.string().trim().min(10, "En az 10 karakter").max(1000),
+  website: z.string().max(200).optional(), // honeypot
 });
 
 function ContactPage() {
@@ -33,10 +36,13 @@ function ContactPage() {
   });
 
   const onSubmit = async (data: z.infer<typeof schema>) => {
-    // In production would post to a server fn or email service
-    await new Promise((r) => setTimeout(r, 600));
-    toast.success("Mesajınız alındı. En kısa sürede döneceğiz.");
-    reset();
+    try {
+      await submitContactMessage({ data });
+      toast.success("Mesajınız alındı. En kısa sürede döneceğiz.");
+      reset();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Mesajınız gönderilemedi. Lütfen tekrar deneyin.");
+    }
   };
 
   return (
@@ -61,6 +67,17 @@ function ContactPage() {
               <Field label="Mesajınız" error={errors.message?.message}>
                 <textarea {...register("message")} rows={5} className="input-luxe resize-none" />
               </Field>
+              {/* Honeypot: insanlar görmez; botlar doldurur */}
+              <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                <label>Web sitesi<input type="text" tabIndex={-1} autoComplete="off" {...register("website")} /></label>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Adınız, e-posta adresiniz ve mesajınız size yanıt verebilmek için işlenir. Ayrıntılar için{" "}
+                <a href="/kvkk" target="_blank" rel="noreferrer" className="text-gold underline underline-offset-2">
+                  Aydınlatma Metni
+                </a>
+                'ni inceleyebilirsiniz.
+              </p>
               <button disabled={isSubmitting} className="btn-gold w-full py-3 rounded-full text-sm uppercase tracking-widest disabled:opacity-50">
                 {isSubmitting ? "Gönderiliyor..." : "Gönder"}
               </button>
@@ -69,9 +86,9 @@ function ContactPage() {
 
           <div className="space-y-6">
             <div className="glass-panel rounded-2xl p-8 space-y-4">
-              <InfoRow icon={<MapPin className="h-5 w-5" />} label="Adres" value="Nişantaşı Mah., Teşvikiye Cad. No:12, İstanbul" />
-              <InfoRow icon={<Phone className="h-5 w-5" />} label="Telefon" value="+90 212 000 00 00" />
-              <InfoRow icon={<Mail className="h-5 w-5" />} label="E-posta" value="info@maisonbarber.com" />
+              <InfoRow icon={<MapPin className="h-5 w-5" />} label="Adres" value={LEGAL.address} />
+              <InfoRow icon={<Phone className="h-5 w-5" />} label="Telefon" value={LEGAL.phone} />
+              <InfoRow icon={<Mail className="h-5 w-5" />} label="E-posta" value={LEGAL.email} />
               <div className="flex gap-3 pt-4 border-t border-border/40">
                 <a href="https://instagram.com" target="_blank" rel="noreferrer" className="p-3 rounded-full border border-gold/40 hover:border-gold hover:text-gold"><Instagram className="h-4 w-4" /></a>
                 <a href="https://wa.me/905388749219" target="_blank" rel="noreferrer" className="p-3 rounded-full border border-gold/40 hover:border-gold hover:text-gold"><MessageCircle className="h-4 w-4" /></a>

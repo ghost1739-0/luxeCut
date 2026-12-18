@@ -1,10 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
-const supabase = createClient(
-  "https://ngwqniaiawjtpcpmgnki.supabase.co",
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5nd3FuaWFpYXdqdHBjcG1nbmtpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMTY5MjcsImV4cCI6MjA5ODU5MjkyN30.7NOhDVKpP217Qr29CCwSdk3TI9b6ZUDYmsI1tO_j5XQ"
-);
+// Anahtarlar ASLA koda yazılmaz; ortam değişkeninden okunur:
+//   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node src/scripts/export-data.js
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  console.error("SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY ortam değişkenleri gerekli.");
+  process.exit(1);
+}
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
 const tables = [
   "appointments",
@@ -38,12 +42,13 @@ async function run() {
     console.log(`✔ ${t}: ${data?.length || 0} rows`);
   }
 
+  fs.mkdirSync("backups", { recursive: true }); // backups/ klasörü .gitignore'dadır
   fs.writeFileSync(
-    "backup.json",
+    "backups/backup.json",
     JSON.stringify(dump, null, 2)
   );
 
-  console.log("🎉 DONE → backup.json oluştu");
+  console.log("🎉 DONE → backups/backup.json oluştu (müşteri verisi içerir, ASLA commit etmeyin)");
 }
 
 run();

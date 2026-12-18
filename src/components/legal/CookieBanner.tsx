@@ -14,7 +14,8 @@ export function CookieBanner() {
       <p className="text-sm leading-relaxed text-foreground/85">
         Sitemizde iletişim ve ana sayfadaki harita için Google Maps içeriği kullanılır. Kabul
         ederseniz harita yüklenir ve Google ile IP adresiniz gibi teknik bilgiler paylaşılır.
-        Reddederseniz harita yüklenmez; site diğer tüm işlevleriyle çalışmaya devam eder.
+        Reddederseniz harita yüklenmez; site diğer tüm işlevleriyle çalışmaya devam eder.{" "}
+        <a href="/cerez" className="text-gold underline underline-offset-2">Çerez Politikası</a>
       </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
         <button

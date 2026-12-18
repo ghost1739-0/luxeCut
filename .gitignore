@@ -35,3 +35,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Yedekler / müşteri verisi / gizli anahtarlar — ASLA commit edilmez
+backup.json
+backups/
+*.sql.gz
+.env.*
+!.env.example

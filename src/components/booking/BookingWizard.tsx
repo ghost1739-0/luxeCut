@@ -38,6 +38,7 @@ const infoSchema = z.object({
     .trim()
     .regex(/^\+90\d{10}$/, "Geçerli bir telefon numarası girin (10 hane)"),
   notes: z.string().max(500).optional(),
+  website: z.string().max(200).optional(), // honeypot
 });
 
 type Info = z.infer<typeof infoSchema>;
@@ -206,6 +207,7 @@ export function BookingWizard() {
         customer_phone: info.customer_phone,
         customer_email: null,
         notes: info.notes || null,
+        website: info.website || undefined,
         appointment_date: date,
         start_time: time,
       });
@@ -496,6 +498,10 @@ function StepInfo({ form }: { form: ReturnType<typeof useForm<Info>> }) {
             istiyorum") paylaşın.
           </p>
         </label>
+      </div>
+      {/* Honeypot: insanlar görmez; botlar doldurur */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+        <label>Web sitesi<input type="text" tabIndex={-1} autoComplete="off" {...register("website")} /></label>
       </div>
       <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
         Ad, telefon ve notlarınız randevunuzu oluşturmak, yönetmek ve size WhatsApp üzerinden

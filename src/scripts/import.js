@@ -1,14 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
-// 🔥 NEW SUPABASE (target)
-const supabase = createClient(
-  "https://ctqykrsfkjchaiwacwrk.supabase.co",
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0cXlrcnNma2pjaGFpd2Fjd3JrIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MzE2NDkwMywiZXhwIjoyMDk4NzQwOTAzfQ.J2JLajxmqRpbWhBLAwkjpaXjzr9w7SBVcn1Vz6N4Olk"
-);
+// Hedef Supabase projesi. Anahtarlar ASLA koda yazılmaz; ortam değişkeninden okunur:
+//   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node src/scripts/import.js
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  console.error("SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY ortam değişkenleri gerekli.");
+  process.exit(1);
+}
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
 // backup.json oku
-const backup = JSON.parse(fs.readFileSync("backup.json", "utf-8"));
+const backup = JSON.parse(fs.readFileSync("backups/backup.json", "utf-8"));
 
 async function run() {
   for (const table in backup) {

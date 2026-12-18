@@ -143,6 +143,7 @@ export type BookingPayload = {
   appointment_date: string;
   start_time: string;
   coupon_code?: string | null;
+  website?: string; // honeypot, boş kalmalı
 };
 
 export async function createAppointment(payload: BookingPayload) {

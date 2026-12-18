@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { CalendarDays, Users, Scissors, TrendingUp, CheckCircle2, XCircle, Clock, Plus, Trash2, Save, CalendarX, MessageSquare, Check } from "lucide-react";
+import { CalendarDays, Users, Scissors, TrendingUp, CheckCircle2, XCircle, Clock, Plus, Trash2, Save, CalendarX, MessageSquare, Check, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -23,6 +23,7 @@ const TABS = [
   { id: "barbers", label: "Ustalar", icon: Users },
   { id: "hours", label: "Müsaitlik", icon: Clock },
   { id: "reviews", label: "Yorumlar", icon: MessageSquare },
+  { id: "messages", label: "Mesajlar", icon: Mail },
 ] as const;
 
 function AdminDashboard() {
@@ -73,6 +74,7 @@ function AdminDashboard() {
           {tab === "barbers" && <BarbersTab />}
           {tab === "hours" && <HoursTab />}
           {tab === "reviews" && <ReviewsTab />}
+          {tab === "messages" && <MessagesTab />}
         </div>
       </section>
       <Footer />
@@ -243,6 +245,52 @@ type ServiceEdit = {
   is_active: boolean;
   sort_order: number;
 };
+
+function MessagesTab() {
+  const qc = useQueryClient();
+  const { data: messages = [], isLoading } = useQuery({
+    queryKey: ["admin-contact-messages"],
+    queryFn: async () => {
+      const { data, error } = await (supabase.from("contact_messages" as any) as any)
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as { id: string; name: string; email: string; message: string; created_at: string }[];
+    },
+  });
+
+  const remove = async (id: string) => {
+    if (!confirm("Mesaj kalıcı olarak silinsin mi?")) return;
+    const { error } = await (supabase.from("contact_messages" as any) as any).delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Silindi");
+    qc.invalidateQueries({ queryKey: ["admin-contact-messages"] });
+  };
+
+  if (isLoading) return <p className="text-sm text-muted-foreground">Yükleniyor…</p>;
+  if (messages.length === 0) return <p className="text-sm text-muted-foreground">Mesaj yok.</p>;
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">Mesajlar 12 ay sonra otomatik silinir.</p>
+      {messages.map((m) => (
+        <div key={m.id} className="glass-panel rounded-xl p-4 flex flex-col sm:flex-row sm:items-start gap-3 justify-between">
+          <div className="min-w-0">
+            <p className="text-sm">
+              <span className="font-medium">{m.name}</span>
+              <a href={`mailto:${m.email}`} className="ml-2 text-gold text-xs underline underline-offset-2">{m.email}</a>
+              <span className="ml-2 text-xs text-muted-foreground">{new Date(m.created_at).toLocaleString("tr")}</span>
+            </p>
+            <p className="mt-1 text-sm text-foreground/85 whitespace-pre-wrap break-words">{m.message}</p>
+          </div>
+          <button onClick={() => remove(m.id)} className="p-2 rounded-full border border-border hover:border-destructive hover:text-destructive self-start" aria-label="Sil">
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function ReviewsTab() {
   const qc = useQueryClient();

@@ -9,50 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as BarbersRouteImport } from './routes/barbers'
-import { Route as BookRouteImport } from './routes/book'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as RandevuYonetRouteImport } from './routes/randevu-yonet'
-import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as RandevuYonetRouteImport } from './routes/randevu-yonet'
+import { Route as KvkkRouteImport } from './routes/kvkk'
+import { Route as GizlilikRouteImport } from './routes/gizlilik'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CerezRouteImport } from './routes/cerez'
+import { Route as BookRouteImport } from './routes/book'
+import { Route as BarbersRouteImport } from './routes/barbers'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiPublicHooksDataRetentionRouteImport } from './routes/api/public/hooks/data-retention'
 import { Route as ApiPublicHooksAppointmentRemindersRouteImport } from './routes/api/public/hooks/appointment-reminders'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BarbersRoute = BarbersRouteImport.update({
-  id: '/barbers',
-  path: '/barbers',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BookRoute = BookRouteImport.update({
-  id: '/book',
-  path: '/book',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RandevuYonetRoute = RandevuYonetRouteImport.update({
-  id: '/randevu-yonet',
-  path: '/randevu-yonet',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesRoute = ServicesRouteImport.update({
@@ -60,9 +35,53 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+const RandevuYonetRoute = RandevuYonetRouteImport.update({
+  id: '/randevu-yonet',
+  path: '/randevu-yonet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KvkkRoute = KvkkRouteImport.update({
+  id: '/kvkk',
+  path: '/kvkk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GizlilikRoute = GizlilikRouteImport.update({
+  id: '/gizlilik',
+  path: '/gizlilik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CerezRoute = CerezRouteImport.update({
+  id: '/cerez',
+  path: '/cerez',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookRoute = BookRouteImport.update({
+  id: '/book',
+  path: '/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BarbersRoute = BarbersRouteImport.update({
+  id: '/barbers',
+  path: '/barbers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -70,6 +89,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicHooksDataRetentionRoute =
+  ApiPublicHooksDataRetentionRouteImport.update({
+    id: '/api/public/hooks/data-retention',
+    path: '/api/public/hooks/data-retention',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksAppointmentRemindersRoute =
   ApiPublicHooksAppointmentRemindersRouteImport.update({
     id: '/api/public/hooks/appointment-reminders',
@@ -82,24 +107,32 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/barbers': typeof BarbersRoute
   '/book': typeof BookRoute
+  '/cerez': typeof CerezRoute
   '/contact': typeof ContactRoute
+  '/gizlilik': typeof GizlilikRoute
+  '/kvkk': typeof KvkkRoute
   '/randevu-yonet': typeof RandevuYonetRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/api/public/hooks/appointment-reminders': typeof ApiPublicHooksAppointmentRemindersRoute
+  '/api/public/hooks/data-retention': typeof ApiPublicHooksDataRetentionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/barbers': typeof BarbersRoute
   '/book': typeof BookRoute
+  '/cerez': typeof CerezRoute
   '/contact': typeof ContactRoute
+  '/gizlilik': typeof GizlilikRoute
+  '/kvkk': typeof KvkkRoute
   '/randevu-yonet': typeof RandevuYonetRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/api/public/hooks/appointment-reminders': typeof ApiPublicHooksAppointmentRemindersRoute
+  '/api/public/hooks/data-retention': typeof ApiPublicHooksDataRetentionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -108,12 +141,16 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/barbers': typeof BarbersRoute
   '/book': typeof BookRoute
+  '/cerez': typeof CerezRoute
   '/contact': typeof ContactRoute
+  '/gizlilik': typeof GizlilikRoute
+  '/kvkk': typeof KvkkRoute
   '/randevu-yonet': typeof RandevuYonetRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/api/public/hooks/appointment-reminders': typeof ApiPublicHooksAppointmentRemindersRoute
+  '/api/public/hooks/data-retention': typeof ApiPublicHooksDataRetentionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -122,24 +159,32 @@ export interface FileRouteTypes {
     | '/auth'
     | '/barbers'
     | '/book'
+    | '/cerez'
     | '/contact'
+    | '/gizlilik'
+    | '/kvkk'
     | '/randevu-yonet'
     | '/services'
     | '/sitemap.xml'
     | '/admin'
     | '/api/public/hooks/appointment-reminders'
+    | '/api/public/hooks/data-retention'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/barbers'
     | '/book'
+    | '/cerez'
     | '/contact'
+    | '/gizlilik'
+    | '/kvkk'
     | '/randevu-yonet'
     | '/services'
     | '/sitemap.xml'
     | '/admin'
     | '/api/public/hooks/appointment-reminders'
+    | '/api/public/hooks/data-retention'
   id:
     | '__root__'
     | '/'
@@ -147,12 +192,16 @@ export interface FileRouteTypes {
     | '/auth'
     | '/barbers'
     | '/book'
+    | '/cerez'
     | '/contact'
+    | '/gizlilik'
+    | '/kvkk'
     | '/randevu-yonet'
     | '/services'
     | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/api/public/hooks/appointment-reminders'
+    | '/api/public/hooks/data-retention'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -161,62 +210,24 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BarbersRoute: typeof BarbersRoute
   BookRoute: typeof BookRoute
+  CerezRoute: typeof CerezRoute
   ContactRoute: typeof ContactRoute
+  GizlilikRoute: typeof GizlilikRoute
+  KvkkRoute: typeof KvkkRoute
   RandevuYonetRoute: typeof RandevuYonetRoute
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPublicHooksAppointmentRemindersRoute: typeof ApiPublicHooksAppointmentRemindersRoute
+  ApiPublicHooksDataRetentionRoute: typeof ApiPublicHooksDataRetentionRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/barbers': {
-      id: '/barbers'
-      path: '/barbers'
-      fullPath: '/barbers'
-      preLoaderRoute: typeof BarbersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/book': {
-      id: '/book'
-      path: '/book'
-      fullPath: '/book'
-      preLoaderRoute: typeof BookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/randevu-yonet': {
-      id: '/randevu-yonet'
-      path: '/randevu-yonet'
-      fullPath: '/randevu-yonet'
-      preLoaderRoute: typeof RandevuYonetRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services': {
@@ -226,11 +237,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
+    '/randevu-yonet': {
+      id: '/randevu-yonet'
+      path: '/randevu-yonet'
+      fullPath: '/randevu-yonet'
+      preLoaderRoute: typeof RandevuYonetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kvkk': {
+      id: '/kvkk'
+      path: '/kvkk'
+      fullPath: '/kvkk'
+      preLoaderRoute: typeof KvkkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gizlilik': {
+      id: '/gizlilik'
+      path: '/gizlilik'
+      fullPath: '/gizlilik'
+      preLoaderRoute: typeof GizlilikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cerez': {
+      id: '/cerez'
+      path: '/cerez'
+      fullPath: '/cerez'
+      preLoaderRoute: typeof CerezRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book': {
+      id: '/book'
+      path: '/book'
+      fullPath: '/book'
+      preLoaderRoute: typeof BookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/barbers': {
+      id: '/barbers'
+      path: '/barbers'
+      fullPath: '/barbers'
+      preLoaderRoute: typeof BarbersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -239,6 +313,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/hooks/data-retention': {
+      id: '/api/public/hooks/data-retention'
+      path: '/api/public/hooks/data-retention'
+      fullPath: '/api/public/hooks/data-retention'
+      preLoaderRoute: typeof ApiPublicHooksDataRetentionRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/appointment-reminders': {
       id: '/api/public/hooks/appointment-reminders'
@@ -267,12 +348,16 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BarbersRoute: BarbersRoute,
   BookRoute: BookRoute,
+  CerezRoute: CerezRoute,
   ContactRoute: ContactRoute,
+  GizlilikRoute: GizlilikRoute,
+  KvkkRoute: KvkkRoute,
   RandevuYonetRoute: RandevuYonetRoute,
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPublicHooksAppointmentRemindersRoute:
     ApiPublicHooksAppointmentRemindersRoute,
+  ApiPublicHooksDataRetentionRoute: ApiPublicHooksDataRetentionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

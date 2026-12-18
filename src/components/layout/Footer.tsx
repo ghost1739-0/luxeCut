@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Scissors, Instagram, Phone, MapPin, Mail } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useCookieConsent } from "@/lib/cookie-consent";
+import { LEGAL } from "@/lib/legal-config";
 
 export function Footer() {
   const { t } = useI18n();
@@ -33,8 +34,8 @@ export function Footer() {
         <div>
           <h4 className="font-mono text-[11px] uppercase tracking-[0.25em] text-gold mb-4">İletişim</h4>
           <ul className="space-y-2 text-sm text-foreground/70">
-            <li className="flex items-center gap-2"><Phone className="h-4 w-4" /> +90 212 000 00 00</li>
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> info@maisonbarber.com</li>
+            <li className="flex items-center gap-2"><Phone className="h-4 w-4" /> {LEGAL.phone}</li>
+            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> {LEGAL.email}</li>
             <li className="flex items-center gap-2"><MapPin className="h-4 w-4" /> Nişantaşı, İstanbul</li>
           </ul>
         </div>
@@ -47,6 +48,12 @@ export function Footer() {
       </div>
       <div className="border-t border-border/40 py-6 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} Maison Barber. Tüm hakları saklıdır.
+        <span className="mx-2">·</span>
+        <a href="/kvkk" className="underline underline-offset-2 hover:text-gold">KVKK Aydınlatma</a>
+        <span className="mx-2">·</span>
+        <a href="/gizlilik" className="underline underline-offset-2 hover:text-gold">Gizlilik</a>
+        <span className="mx-2">·</span>
+        <a href="/cerez" className="underline underline-offset-2 hover:text-gold">Çerez Politikası</a>
         <span className="mx-2">·</span>
         <button type="button" onClick={reset} className="underline underline-offset-2 hover:text-gold">
           Çerez Tercihleri

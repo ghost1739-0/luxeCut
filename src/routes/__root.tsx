@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { I18nProvider } from "@/lib/i18n";
 import { Toaster } from "sonner";
+import { LEGAL } from "@/lib/legal-config";
 import { CookieConsentProvider } from "@/lib/cookie-consent";
 import { CookieBanner } from "@/components/legal/CookieBanner";
 
@@ -100,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           addressCountry: "TR",
         },
         priceRange: "$$$",
-        telephone: "+90 212 000 00 00",
+        telephone: LEGAL.phone,
       }),
     }],
   }),
