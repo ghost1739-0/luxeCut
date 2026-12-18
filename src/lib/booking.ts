@@ -138,7 +138,7 @@ export type BookingPayload = {
   service_ids: string[];
   customer_name: string;
   customer_phone: string;
-  customer_email: string | null;
+  customer_email?: string | null;
   notes: string | null;
   appointment_date: string;
   start_time: string;

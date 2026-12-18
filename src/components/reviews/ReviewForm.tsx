@@ -28,10 +28,11 @@ export function ReviewForm() {
       comment: comment.trim(),
       barber_id: barberId || null,
       service_id: serviceId || null,
+      is_approved: false, // yorumlar admin onayından sonra yayınlanır
     } as any);
     setSubmitting(false);
     if (error) return toast.error(error.message);
-    toast.success("Yorumunuz için teşekkürler!");
+    toast.success("Yorumunuz için teşekkürler! Onaylandıktan sonra sitede yayınlanacak.");
     setComment(""); setRating(5); setBarberId(""); setServiceId("");
     qc.invalidateQueries({ queryKey: ["reviews"] });
   };
@@ -39,7 +40,7 @@ export function ReviewForm() {
   return (
     <div className="glass-panel rounded-xl md:rounded-2xl p-4 md:p-8 max-w-2xl mx-auto mt-6 md:mt-10">
       <h3 className="font-display text-lg md:text-2xl mb-1">Deneyiminizi paylaşın</h3>
-      <p className="hidden sm:block text-sm text-muted-foreground mb-6">Yıldız verin, usta ve hizmet seçin, birkaç kelime yazın.</p>
+      <p className="hidden sm:block text-sm text-muted-foreground mb-6">Yıldız verin, usta ve hizmet seçin, birkaç kelime yazın. Yorumunuz onaylandıktan sonra yayınlanır.</p>
 
       <div className="flex justify-center gap-0.5 md:gap-1 mb-4 md:mb-6">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -61,6 +62,14 @@ export function ReviewForm() {
         </select>
         <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Yorumunuz..." rows={3} className="bg-transparent border border-border/60 rounded-lg px-3 py-2 text-sm col-span-2 resize-none" />
       </div>
+
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+        Adınız ve yorumunuz, onaylandıktan sonra sitede herkese açık olarak gösterilir. Ayrıntılar için{" "}
+        <a href="/kvkk" target="_blank" rel="noreferrer" className="text-gold underline underline-offset-2">
+          Aydınlatma Metni
+        </a>
+        'ni inceleyebilirsiniz. Lütfen yorumunuza telefon numarası veya sağlık bilgisi gibi kişisel veri yazmayın.
+      </p>
 
       <button onClick={submit} disabled={submitting} className="btn-gold w-full mt-3 md:mt-4 px-6 py-2.5 md:py-3 rounded-full text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 disabled:opacity-50">
         <Send className="h-3.5 w-3.5 md:h-4 md:w-4" /> {submitting ? "Gönderiliyor..." : "Yorum Gönder"}

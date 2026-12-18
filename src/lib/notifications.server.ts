@@ -10,6 +10,21 @@ function normalizePhone(raw: string): string {
   return "+" + digits;
 }
 
+// Loglara kişisel veri (telefon numarası) yazmamak için yardımcılar.
+// "+905551234567" -> "+90555***4567"
+export function maskPhone(raw: string): string {
+  const d = String(raw ?? "");
+  if (d.length <= 7) return "***";
+  return d.slice(0, 6) + "***" + d.slice(-2);
+}
+
+// Serbest metin içindeki telefon numarası benzeri dizileri (7+ rakam, opsiyonel + ve
+// "whatsapp:" öneki) maskeler. Twilio hata gövdeleri numarayı içerebildiği için
+// loglamadan önce bundan geçirilir.
+export function redactPhones(text: string): string {
+  return String(text ?? "").replace(/(whatsapp:)?\+?\d[\d\s().-]{6,}\d/gi, (m) => maskPhone(m.replace(/^whatsapp:/i, "").replace(/[^\d+]/g, "")));
+}
+
 export async function sendWhatsApp(toRaw: string, message: string): Promise<{ ok: boolean; error?: string }> {
   const TWILIO_ACCOUNT_SID = process.env.TWILIO_ACCOUNT_SID;
   const TWILIO_AUTH_TOKEN = process.env.TWILIO_AUTH_TOKEN;
@@ -38,14 +53,15 @@ export async function sendWhatsApp(toRaw: string, message: string): Promise<{ ok
       body: new URLSearchParams({ To: to, From: FROM, Body: message.slice(0, 1500) }),
     });
     if (!res.ok) {
-      const text = await res.text();
-      console.warn("[whatsapp] failed", res.status, text);
-      return { ok: false, error: `${res.status}: ${text.slice(0, 200)}` };
+      const text = redactPhones(await res.text()).slice(0, 200);
+      console.warn("[whatsapp] failed", res.status, "to:", maskPhone(normalizePhone(toRaw)), text);
+      return { ok: false, error: `${res.status}: ${text}` };
     }
     return { ok: true };
   } catch (e) {
-    console.warn("[whatsapp] error", e);
-    return { ok: false, error: String(e) };
+    const msg = redactPhones(e instanceof Error ? e.message : "unknown error");
+    console.warn("[whatsapp] error", "to:", maskPhone(normalizePhone(toRaw)), msg);
+    return { ok: false, error: msg };
   }
 }
 

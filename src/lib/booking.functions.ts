@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 // Public: fetch busy slots for a barber+date via service-role helper.
 // Only exposes {start_time, end_time}, no PII.
 export const getBusySlots = createServerFn({ method: "GET" })
-  .validator((data: unknown) =>
+  .inputValidator((data: unknown) =>
     z.object({
       barberId: z.string().uuid(),
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -23,7 +23,7 @@ export const getBusySlots = createServerFn({ method: "GET" })
 // Used when the customer selects "no preference" so the UI can grey out
 // a slot only when every active barber is booked at that time.
 export const getBusySlotsForDate = createServerFn({ method: "GET" })
-  .validator((data: unknown) =>
+  .inputValidator((data: unknown) =>
     z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(data),
   )
   .handler(async ({ data }) => {
@@ -47,7 +47,8 @@ const bookingSchema = z.object({
   service_ids: z.array(z.string().uuid()).min(1).max(10),
   customer_name: z.string().trim().min(2).max(100),
   customer_phone: z.string().trim().regex(/^\+90\d{10}$/),
-  customer_email: z.string().trim().email().max(255).nullable(),
+  // Artık formda toplanmıyor; eski istemcilerle uyum için kabul edilir ama kaydedilmez.
+  customer_email: z.string().trim().email().max(255).nullable().optional(),
   notes: z.string().max(500).nullable(),
   appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   start_time: z.string().regex(/^\d{2}:\d{2}$/),
@@ -56,7 +57,7 @@ const bookingSchema = z.object({
 
 // Public booking endpoint. Recalculates price/duration server-side from the DB.
 export const createBooking = createServerFn({ method: "POST" })
-  .validator((data: unknown) => bookingSchema.parse(data))
+  .inputValidator((data: unknown) => bookingSchema.parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -172,7 +173,7 @@ export const createBooking = createServerFn({ method: "POST" })
         customer_id: null,
         customer_name: data.customer_name,
         customer_phone: data.customer_phone,
-        customer_email: data.customer_email,
+        customer_email: null,
         notes: data.notes,
         appointment_date: data.appointment_date,
         start_time: data.start_time,
@@ -206,7 +207,7 @@ export const createBooking = createServerFn({ method: "POST" })
         await sendWhatsApp(data.customer_phone, customerBookingReceivedMessage(summary));
       }
     } catch (e) {
-      console.warn("[booking] notification failed", e);
+      console.warn("[booking] notification failed:", e instanceof Error ? e.message : "unknown error");
     }
 
     return { ...inserted, barber_name: assigned_barber_name } as { id: string; qr_code: string; barber_name: string | null };
@@ -215,7 +216,7 @@ export const createBooking = createServerFn({ method: "POST" })
 // Admin-only: change appointment status and notify shop owner via WhatsApp.
 export const updateAppointmentStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((data: unknown) =>
+  .inputValidator((data: unknown) =>
     z.object({
       id: z.string().uuid(),
       status: z.enum(["pending", "approved", "completed", "cancelled", "no_show"]),
@@ -274,7 +275,7 @@ export const updateAppointmentStatus = createServerFn({ method: "POST" })
           await sendWhatsApp(updated.customer_phone, customerBody);
         }
       } catch (e) {
-        console.warn("[admin] notification failed", e);
+        console.warn("[admin] notification failed:", e instanceof Error ? e.message : "unknown error");
       }
     }
 
@@ -300,7 +301,7 @@ export const checkIsAdmin = createServerFn({ method: "GET" })
 // No auth required — safe because qr_code is an unguessable UUID and this
 // only ever returns exactly the one matching row, never a list.
 export const findAppointmentByCode = createServerFn({ method: "GET" })
-  .validator((data: unknown) =>
+  .inputValidator((data: unknown) =>
     z.object({ code: z.string().trim().min(4).max(100) }).parse(data),
   )
   .handler(async ({ data }) => {
@@ -322,7 +323,7 @@ export const findAppointmentByCode = createServerFn({ method: "GET" })
 // Public: cancel the single appointment matching this code. No auth required
 // for the same reason as above — possession of the code is the credential.
 export const cancelAppointmentByCode = createServerFn({ method: "POST" })
-  .validator((data: unknown) =>
+  .inputValidator((data: unknown) =>
     z.object({ code: z.string().trim().min(4).max(100) }).parse(data),
   )
   .handler(async ({ data }) => {
@@ -372,7 +373,7 @@ export const cancelAppointmentByCode = createServerFn({ method: "POST" })
         }));
       }
     } catch (e) {
-      console.warn("[cancelAppointmentByCode] notification failed", e);
+      console.warn("[cancelAppointmentByCode] notification failed:", e instanceof Error ? e.message : "unknown error");
     }
 
     return { ok: true };

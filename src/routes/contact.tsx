@@ -6,6 +6,7 @@ import { Phone, Mail, MapPin, Instagram, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { MapEmbed } from "@/components/legal/MapEmbed";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -36,7 +37,6 @@ function ContactPage() {
     await new Promise((r) => setTimeout(r, 600));
     toast.success("Mesajınız alındı. En kısa sürede döneceğiz.");
     reset();
-    console.log("contact form", data);
   };
 
   return (
@@ -78,7 +78,7 @@ function ContactPage() {
               </div>
             </div>
             <div className="rounded-2xl overflow-hidden aspect-video border border-border/60">
-              <iframe title="Map" className="w-full h-full grayscale contrast-125" src="https://www.google.com/maps?q=Nisantasi%20Istanbul&output=embed" />
+              <MapEmbed className="grayscale contrast-125" />
             </div>
           </div>
         </div>

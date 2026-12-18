@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { CalendarDays, Users, Scissors, TrendingUp, CheckCircle2, XCircle, Clock, Plus, Trash2, Save, CalendarX } from "lucide-react";
+import { CalendarDays, Users, Scissors, TrendingUp, CheckCircle2, XCircle, Clock, Plus, Trash2, Save, CalendarX, MessageSquare, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -22,6 +22,7 @@ const TABS = [
   { id: "services", label: "Hizmetler", icon: Scissors },
   { id: "barbers", label: "Ustalar", icon: Users },
   { id: "hours", label: "Müsaitlik", icon: Clock },
+  { id: "reviews", label: "Yorumlar", icon: MessageSquare },
 ] as const;
 
 function AdminDashboard() {
@@ -71,6 +72,7 @@ function AdminDashboard() {
           {tab === "services" && <ServicesTab />}
           {tab === "barbers" && <BarbersTab />}
           {tab === "hours" && <HoursTab />}
+          {tab === "reviews" && <ReviewsTab />}
         </div>
       </section>
       <Footer />
@@ -241,6 +243,94 @@ type ServiceEdit = {
   is_active: boolean;
   sort_order: number;
 };
+
+function ReviewsTab() {
+  const qc = useQueryClient();
+  const { data: reviews = [], isLoading } = useQuery({
+    queryKey: ["admin-reviews"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("reviews")
+        .select("*, barbers(full_name)")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["admin-reviews"] });
+    qc.invalidateQueries({ queryKey: ["reviews"] });
+    qc.invalidateQueries({ queryKey: ["barbers"] });
+  };
+
+  const setApproved = async (id: string, approved: boolean) => {
+    const { error } = await supabase.from("reviews").update({ is_approved: approved }).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(approved ? "Yorum yayınlandı" : "Yorum yayından kaldırıldı");
+    refresh();
+  };
+
+  const remove = async (id: string) => {
+    if (!confirm("Yorum kalıcı olarak silinsin mi?")) return;
+    const { error } = await supabase.from("reviews").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Silindi");
+    refresh();
+  };
+
+  const pending = reviews.filter((r: any) => !r.is_approved);
+  const published = reviews.filter((r: any) => r.is_approved);
+
+  const renderRow = (r: any) => (
+    <div key={r.id} className="glass-panel rounded-xl p-4 flex flex-col sm:flex-row sm:items-start gap-3 justify-between">
+      <div className="min-w-0">
+        <p className="text-sm">
+          <span className="text-gold">{"★".repeat(r.rating)}</span>
+          <span className="text-muted-foreground">{"★".repeat(5 - r.rating)}</span>
+          <span className="ml-2 font-medium">{r.customer_name}</span>
+          <span className="ml-2 text-xs text-muted-foreground">
+            {r.barbers?.full_name ?? "—"} · {new Date(r.created_at).toLocaleDateString("tr")}
+          </span>
+        </p>
+        <p className="mt-1 text-sm text-foreground/85 whitespace-pre-wrap break-words">{r.comment}</p>
+      </div>
+      <div className="flex gap-2 shrink-0">
+        {r.is_approved ? (
+          <button onClick={() => setApproved(r.id, false)} className="px-3 py-1.5 rounded-full text-xs border border-border hover:border-gold hover:text-gold">
+            Yayından Kaldır
+          </button>
+        ) : (
+          <button onClick={() => setApproved(r.id, true)} className="btn-gold px-3 py-1.5 rounded-full text-xs inline-flex items-center gap-1">
+            <Check className="h-3.5 w-3.5" /> Onayla
+          </button>
+        )}
+        <button onClick={() => remove(r.id)} className="p-2 rounded-full border border-border hover:border-destructive hover:text-destructive" aria-label="Sil">
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
+
+  if (isLoading) return <p className="text-sm text-muted-foreground">Yükleniyor…</p>;
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h3 className="font-display text-xl mb-3">Onay Bekleyen ({pending.length})</h3>
+        <div className="space-y-3">
+          {pending.length === 0 ? <p className="text-sm text-muted-foreground">Bekleyen yorum yok.</p> : pending.map(renderRow)}
+        </div>
+      </div>
+      <div>
+        <h3 className="font-display text-xl mb-3">Yayında ({published.length})</h3>
+        <div className="space-y-3">
+          {published.length === 0 ? <p className="text-sm text-muted-foreground">Yayında yorum yok.</p> : published.map(renderRow)}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function ServicesTab() {
   const qc = useQueryClient();

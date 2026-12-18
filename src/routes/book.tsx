@@ -24,7 +24,7 @@ function BookPage() {
         <div className="text-center max-w-2xl mx-auto">
           <span className="text-xs uppercase tracking-[0.3em] text-gold">Randevu</span>
           <h1 className="font-display text-4xl md:text-5xl mt-4">Deneyiminizi Tasarlayın</h1>
-          <p className="mt-3 text-muted-foreground">Adım adım rehberlik ediyoruz. Randevunuz anında onaylanır.</p>
+          <p className="mt-3 text-muted-foreground">Adım adım rehberlik ediyoruz. Randevu talebiniz berberimiz tarafından onaylandığında WhatsApp ile haber verilir.</p>
         </div>
         <div className="mt-12 max-w-4xl mx-auto">
           <BookingWizard />

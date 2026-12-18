@@ -13,6 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { I18nProvider } from "@/lib/i18n";
 import { Toaster } from "sonner";
+import { CookieConsentProvider } from "@/lib/cookie-consent";
+import { CookieBanner } from "@/components/legal/CookieBanner";
 
 function NotFoundComponent() {
   return (
@@ -140,8 +142,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
-        <Outlet />
-        <Toaster theme="dark" position="top-center" richColors />
+        <CookieConsentProvider>
+          <Outlet />
+          <CookieBanner />
+          <Toaster theme="dark" position="top-center" richColors />
+        </CookieConsentProvider>
       </I18nProvider>
     </QueryClientProvider>
   );

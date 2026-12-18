@@ -15,6 +15,7 @@ import serviceShave from "@/assets/service-shave.jpg";
 import serviceCut from "@/assets/service-cut.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { ReviewForm } from "@/components/reviews/ReviewForm";
+import { MapEmbed } from "@/components/legal/MapEmbed";
 
 const barberAvatars = [barber1, barber2, barber3, barber4];
 
@@ -251,11 +252,7 @@ function Home() {
             </div>
           </div>
           <div className="glass-panel rounded-sm overflow-hidden aspect-[4/3]">
-            <iframe
-              title="Map"
-              className="w-full h-full grayscale contrast-125 opacity-90"
-              src="https://www.google.com/maps?q=Nisantasi%20Istanbul&output=embed"
-            />
+            <MapEmbed className="grayscale contrast-125 opacity-90" />
           </div>
         </div>
       </section>

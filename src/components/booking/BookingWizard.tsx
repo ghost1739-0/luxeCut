@@ -37,7 +37,6 @@ const infoSchema = z.object({
     .string()
     .trim()
     .regex(/^\+90\d{10}$/, "Geçerli bir telefon numarası girin (10 hane)"),
-  customer_email: z.string().trim().email().max(255).or(z.literal("")),
   notes: z.string().max(500).optional(),
 });
 
@@ -175,7 +174,7 @@ export function BookingWizard() {
   const form = useForm<Info>({
     resolver: zodResolver(infoSchema),
     mode: "onChange",
-    defaultValues: { customer_email: "", customer_phone: PHONE_PREFIX },
+    defaultValues: { customer_phone: PHONE_PREFIX },
   });
 
   const canNext = () => {
@@ -205,7 +204,7 @@ export function BookingWizard() {
         service_ids: selectedServices,
         customer_name: info.customer_name,
         customer_phone: info.customer_phone,
-        customer_email: info.customer_email || null,
+        customer_email: null,
         notes: info.notes || null,
         appointment_date: date,
         start_time: time,
@@ -489,15 +488,23 @@ function StepInfo({ form }: { form: ReturnType<typeof useForm<Info>> }) {
           {errors.customer_phone && <p className="text-xs text-destructive mt-1">{errors.customer_phone.message}</p>}
         </label>
         <label className="block sm:col-span-2">
-          <span className="text-xs uppercase tracking-widest text-foreground/70">E-posta</span>
-          <input {...register("customer_email")} type="email" className="input-wiz" />
-          {errors.customer_email && <p className="text-xs text-destructive mt-1">{errors.customer_email.message}</p>}
-        </label>
-        <label className="block sm:col-span-2">
           <span className="text-xs uppercase tracking-widest text-foreground/70">Notlar</span>
           <textarea {...register("notes")} rows={3} className="input-wiz resize-none" />
+          <p className="text-xs text-muted-foreground mt-1.5">
+            Lütfen sağlık durumu, alerji, din, siyasi görüş gibi hassas kişisel bilgileri yazmayın.
+            Yalnızca randevunuzla ilgili pratik notları (ör. "sakal şekli konusunda danışmak
+            istiyorum") paylaşın.
+          </p>
         </label>
       </div>
+      <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
+        Ad, telefon ve notlarınız randevunuzu oluşturmak, yönetmek ve size WhatsApp üzerinden
+        bildirim göndermek amacıyla işlenir. Ayrıntılar için{" "}
+        <a href="/kvkk" target="_blank" rel="noreferrer" className="text-gold underline underline-offset-2">
+          Aydınlatma Metni
+        </a>
+        'ni inceleyebilirsiniz.
+      </p>
       <style>{`
         .input-wiz {
           width: 100%; margin-top: .5rem;

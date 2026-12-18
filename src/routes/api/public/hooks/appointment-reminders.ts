@@ -2,6 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { sendWhatsApp, bookingReminderMessage, customerBookingReminderMessage } from "@/lib/notifications.server";
 
+import { timingSafeEqual } from "node:crypto";
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  if (ab.length !== bb.length) return false;
+  return timingSafeEqual(ab, bb);
+}
+
 // Called by pg_cron once per hour. Sends a WhatsApp reminder for every
 // approved appointment happening in the next ~2 hours that hasn't been
 // reminded yet. Saatlik çalıştığı için pencere biraz geniş tutulur (0-2 saat
@@ -10,9 +19,19 @@ export const Route = createFileRoute("/api/public/hooks/appointment-reminders")(
   server: {
     handlers: {
       POST: async ({ request }) => {
-        // Auth: require the Supabase publishable key in the apikey header.
-        const apikey = request.headers.get("apikey") ?? request.headers.get("x-api-key");
-        if (!apikey || apikey !== process.env.SUPABASE_PUBLISHABLE_KEY) {
+        // Auth: sadece cron'a özel gizli anahtar kabul edilir. Eskiden burada
+        // SUPABASE_PUBLISHABLE_KEY kullanılıyordu; bu anahtar tarayıcıya gömülü
+        // (herkese açık) olduğu için herkes uç noktayı tetikleyebilirdi.
+        const secret = process.env.CRON_SECRET;
+        if (!secret) {
+          console.error("[reminders] CRON_SECRET tanımlı değil, istek reddedildi");
+          return new Response("Unauthorized", { status: 401 });
+        }
+        const provided =
+          request.headers.get("x-cron-secret") ??
+          request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+          "";
+        if (!timingSafeEqualStr(provided, secret)) {
           return new Response("Unauthorized", { status: 401 });
         }
 

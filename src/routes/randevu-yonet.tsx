@@ -7,7 +7,13 @@ import { Footer } from "@/components/layout/Footer";
 import { fetchAppointmentByCode, cancelMyAppointment } from "@/lib/booking";
 
 export const Route = createFileRoute("/randevu-yonet")({
-  head: () => ({ meta: [{ title: "Randevumu Yönet — Maison Barber" }] }),
+  head: () => ({
+    meta: [
+      { title: "Randevumu Yönet — Maison Barber" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "referrer", content: "no-referrer" },
+    ],
+  }),
   component: ManageAppointmentPage,
 });
 

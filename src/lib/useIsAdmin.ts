@@ -8,33 +8,25 @@ export function useIsAdmin() {
   useEffect(() => {
     let cancelled = false;
     const check = async () => {
-      console.log("[useIsAdmin] check başladı");
       try {
-        console.log("[useIsAdmin] getUser çağrılıyor...");
-        const { data: userRes, error: userErr } = await supabase.auth.getUser();
-        console.log("[useIsAdmin] getUser sonucu:", userRes, "hata:", userErr);
+        const { data: userRes } = await supabase.auth.getUser();
         if (!userRes.user) {
           if (!cancelled) { setIsAdmin(false); setLoading(false); }
-          console.log("[useIsAdmin] kullanıcı yok, bitti");
           return;
         }
-        console.log("[useIsAdmin] user_roles sorgusu çağrılıyor, user id:", userRes.user.id);
-        const { data, error } = await supabase
+        const { data } = await supabase
           .from("user_roles")
           .select("role")
           .eq("user_id", userRes.user.id)
           .eq("role", "admin")
           .maybeSingle();
-        console.log("[useIsAdmin] user_roles sonucu:", data, "hata:", error);
         if (!cancelled) { setIsAdmin(!!data); setLoading(false); }
-      } catch (e) {
-        console.error("[useIsAdmin] YAKALANAN HATA:", e);
+      } catch {
         if (!cancelled) { setIsAdmin(false); setLoading(false); }
       }
     };
     check();
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      console.log("[useIsAdmin] auth state değişti:", event);
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
       check();
     });
     return () => { cancelled = true; sub.subscription.unsubscribe(); };

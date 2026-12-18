@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Scissors, Instagram, Phone, MapPin, Mail } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { useCookieConsent } from "@/lib/cookie-consent";
 
 export function Footer() {
   const { t } = useI18n();
+  const { reset } = useCookieConsent();
   return (
     <footer className="mt-32 border-t border-border/60 bg-onyx/60">
       <div className="container-luxe py-16 grid gap-12 md:grid-cols-4">
@@ -45,6 +47,10 @@ export function Footer() {
       </div>
       <div className="border-t border-border/40 py-6 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} Maison Barber. Tüm hakları saklıdır.
+        <span className="mx-2">·</span>
+        <button type="button" onClick={reset} className="underline underline-offset-2 hover:text-gold">
+          Çerez Tercihleri
+        </button>
       </div>
     </footer>
   );
