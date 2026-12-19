@@ -69,8 +69,9 @@ function KvkkPage() {
             gönderilir; bu nedenle ad, telefon numarası ve randevu bilgileriniz yurt dışına aktarılır.
           </li>
           <li>
-            <strong>Barındırma ve veritabanı:</strong> Verileriniz Supabase ve Vercel altyapısında tutulur; bu sağlayıcıların
-            sunucuları yurt dışında bulunabilir.
+            <strong>Barındırma ve veritabanı:</strong> Veritabanı Supabase üzerinde {LEGAL.hosting.database} bölgesinde tutulur;
+            web sitesinin sunucu işlevleri Vercel üzerinde {LEGAL.hosting.functions} bölgesinde çalışır. Bu nedenle verileriniz
+            yurt dışındaki sunucularda işlenir ve saklanır.
           </li>
           <li>
             <strong>Harita:</strong> Çerez bandında onay verirseniz Google Maps içeriği yüklenir ve Google ile IP adresiniz gibi
