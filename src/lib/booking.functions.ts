@@ -65,9 +65,12 @@ export const createBooking = createServerFn({ method: "POST" })
     //    Telefon sınırı, başkasının numarasıyla art arda randevu açılıp o kişiye
     //    WhatsApp mesajı yağdırılmasını engeller.
     if (data.website) throw new Error("Randevu oluşturulamadı.");
-    const { enforceRateLimit, getClientIp } = await import("./rate-limit.server");
-    await enforceRateLimit("booking_ip", getClientIp(), 8, 60 * 60);
-    await enforceRateLimit("booking_phone", data.customer_phone, 3, 24 * 60 * 60);
+    const { enforceRateLimit, getClientIp, isAdminRequest } = await import("./rate-limit.server");
+    // Giriş yapmış admin hesapları hız sınırına takılmaz (honeypot yine geçerli).
+    if (!(await isAdminRequest())) {
+      await enforceRateLimit("booking_ip", getClientIp(), 8, 60 * 60);
+      await enforceRateLimit("booking_phone", data.customer_phone, 3, 24 * 60 * 60);
+    }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

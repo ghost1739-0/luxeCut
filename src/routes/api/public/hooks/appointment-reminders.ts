@@ -1,7 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { isAuthorizedCron } from "@/lib/cron-auth.server";
-import { sendWhatsApp, bookingReminderMessage, customerBookingReminderMessage } from "@/lib/notifications.server";
+import { sendWhatsApp } from "@/lib/notifications.server";
+
+type ReminderSummary = {
+  customer_name: string;
+  customer_phone: string;
+  start_time: string;
+  total_price: number | string;
+  barber_name: string | null;
+};
+
+// Hatırlatma sadece aynı gün gönderildiği için metinlerde "bugün" yazar.
+function bookingReminderMessage(a: ReminderSummary) {
+  return `⏰ Bugünkü Randevu Hatırlatma\n\n${a.customer_name} • ${a.customer_phone}\nSaat: ${a.start_time.slice(0, 5)}\nUsta: ${a.barber_name ?? "Fark etmez"}\nTutar: ₺${Number(a.total_price).toFixed(0)}`;
+}
+
+function customerBookingReminderMessage(a: ReminderSummary) {
+  return `Merhaba ${a.customer_name} 👋\n\n⏰ Hatırlatma: bugün saat ${a.start_time.slice(0, 5)}'te randevunuz var.\n\n✂️ Usta: ${a.barber_name ?? "Fark etmez"}\n💰 Tutar: ₺${Number(a.total_price).toFixed(0)}\n\nGörüşmek üzere!`;
+}
 
 // Called by pg_cron once per hour. Sends a WhatsApp reminder for every
 // approved appointment happening in the next ~2 hours that hasn't been
@@ -24,17 +41,18 @@ export const Route = createFileRoute("/api/public/hooks/appointment-reminders")(
           { auth: { persistSession: false, autoRefreshToken: false } },
         );
 
-        // Bugün ve yarının randevularını çekip, tam 2 saatlik pencereye
+        // Bugünün randevularını çekip, tam 2 saatlik pencereye
         // (0 < kalan süre <= 2 saat) girenleri JS tarafında filtreliyoruz —
         // appointment_date + start_time ayrı sütunlar olduğu için tarih
         // aritmetiğini burada yapmak, Supabase sorgusunda yapmaktan daha
         // güvenilir.
-        const todayStr = new Date().toISOString().slice(0, 10);
-        const tomorrowStr = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        // Sadece AYNI GÜN içindeki randevulara hatırlatma gider; "bugün" İstanbul
+        // saatine göre belirlenir (UTC değil), ertesi güne sarkan randevular atlanır.
+        const todayStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
         const { data: candidates, error } = await admin
           .from("appointments")
           .select("id, customer_name, customer_phone, appointment_date, start_time, total_price, reminder_sent_at, barbers(full_name)")
-          .in("appointment_date", [todayStr, tomorrowStr])
+          .eq("appointment_date", todayStr)
           .eq("status", "approved")
           .is("reminder_sent_at", null);
         if (error) return Response.json({ error: error.message }, { status: 500 });

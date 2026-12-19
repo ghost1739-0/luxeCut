@@ -8,6 +8,32 @@ export function getClientIp(): string {
   return getRequestHeader("x-real-ip") ?? getRequestHeader("cf-connecting-ip") ?? "unknown";
 }
 
+/**
+ * İstek geçerli bir admin oturumuyla mı geliyor? Bearer token sunucuda doğrulanır ve
+ * user_roles tablosundan admin rolü kontrol edilir. Herhangi bir hata/eksiklikte false döner
+ * (yani hız sınırı uygulanır), sınırı atlamak için sahte başlık yetmez.
+ */
+export async function isAdminRequest(): Promise<boolean> {
+  try {
+    const authHeader = getRequestHeader("authorization");
+    if (!authHeader?.startsWith("Bearer ")) return false;
+    const token = authHeader.slice(7).trim();
+    if (token.split(".").length !== 3) return false;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: userData, error } = await supabaseAdmin.auth.getUser(token);
+    if (error || !userData?.user?.id) return false;
+    const { data: role } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userData.user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+    return !!role;
+  } catch {
+    return false;
+  }
+}
+
 function hashKey(raw: string): string {
   const salt = process.env.RATE_LIMIT_SALT ?? "maison-barber";
   return createHash("sha256").update(`${salt}:${raw}`).digest("hex");
